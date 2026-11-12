@@ -19,9 +19,9 @@ var INTERACT = {
        icon:  youtube, bandcamp, github, discord, link (or type any emoji, like "🎵")
        tip / tipText: the small pop-up that shows when you hover (leave both "" for no pop-up) */
   links: [
-    { label: "YouTube",  url: "https://www.youtube.com/@sunnybv3", icon: "youtube",  tip: "sunnyv3 on YouTube",  tipText: "making music for fun, classical/orchestral" },
-    { label: "Bandcamp", url: "https://sunnyv3.bandcamp.com/",     icon: "bandcamp", tip: "sunnyv3 on Bandcamp", tipText: "Lisbon, Portugal. making music for fun" },
-    { label: "GitHub",   url: "https://github.com/sunnybasin",     icon: "github",   tip: "sunnybasin on GitHub", tipText: "the protogen os lite code and more" }
+    { label: "YouTube",  url: "https://www.youtube.com/@sunnybv3", icon: "youtube",  tip: "sunnyv3 on YouTube",  tipText: "making music for fun, classical/orchestral (on hold)" },
+    { label: "Bandcamp", url: "https://sunnyv3.bandcamp.com/",     icon: "bandcamp", tip: "sunnyv3 on Bandcamp", tipText: "making MORE music for fun (on hold)" },
+    { label: "GitHub",   url: "https://github.com/sunnybasin",     icon: "github",   tip: "sunnybasin on GitHub", tipText: "more projects" }
   ],
   /* the message form on the contact page. your email is NOT stored here: it lives in your form service's dashboard.
      1) make a free account at formspree.io (or web3forms.com) using your real email
