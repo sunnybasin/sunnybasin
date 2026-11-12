@@ -5,11 +5,10 @@
      text:  what shows underneath when someone clicks it
 */
 var CHIPS = [
-  { label: "composer",  text: "orchestral and classical, mostly. the music lives on YouTube and Bandcamp." },
-  { label: "violinist", text: "years of playing, starting on piano before moving to violin." },
-  { label: "animator",  text: "currently animating with ragdolls for an anniversary project." },
+  { label: "composer",  text: "on hold because of school 😡" },
+  { label: "violinist", text: "played in a Carnegie Hall Youth Invitational (got the highest rating)" },
   { label: "dev",       text: "protogen os lite is open source on GitHub." },
-  { label: "builder",   text: "sticker-wrapped shotgun build, protogen hardware, and more." },
-  { label: "modeler",   text: "3D models for games and community projects." },
-  { label: "runner",    text: "cross country. not fast, but never skips a run." }
+  { label: "builder",   text: "building maps for videogames and other projects" },
+  { label: "modeler",   text: "3D models for robotics n real life projects" },
+  { label: "runner",    text: "cross country cultist" }
 ];
