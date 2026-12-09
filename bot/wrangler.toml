@@ -1,11 +1,21 @@
 name = "sunnybasin-bot"
 main = "src/index.js"
 compatibility_date = "2026-10-23"
-[vars]
-BASE_URL = "https://bot.sunnybasin.pp.ua"
+
+workers_dev = true
+keep_vars = true
+
+routes = [
+  { pattern = "bot.sunnybasin.pp.ua", custom_domain = true }
+]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "sunnybasin-bot"
-database_id = "4e8c0ab9-64a5-46f2-891b-8788b3a54e10"
+database_id = "YOUR_DATABASE_ID"
+
 [triggers]
 crons = ["* * * * *"]
+
+[observability]
+enabled = true
