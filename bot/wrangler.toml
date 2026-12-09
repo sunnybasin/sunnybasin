@@ -6,6 +6,6 @@ BASE_URL = "https://bot.sunnybasin.pp.ua"
 [[d1_databases]]
 binding = "DB"
 database_name = "sunnybasin-bot"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "4e8c0ab9-64a5-46f2-891b-8788b3a54e10"
 [triggers]
 crons = ["* * * * *"]
