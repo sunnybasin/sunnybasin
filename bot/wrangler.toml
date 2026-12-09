@@ -1,6 +1,7 @@
 name = "sunnybasin-bot"
 main = "src/index.js"
 compatibility_date = "2026-10-23"
+account_id = "c7a91e03384a232925e3630f2de1e1cc"
 
 workers_dev = true
 keep_vars = true
@@ -12,7 +13,7 @@ routes = [
 [[d1_databases]]
 binding = "DB"
 database_name = "sunnybasin-bot"
-database_id = "YOUR_DATABASE_ID"
+database_id = "4e8c0ab9-64a5-46f2-891b-8788b3a54e10"
 
 [triggers]
 crons = ["* * * * *"]
