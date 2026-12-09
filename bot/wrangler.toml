@@ -1,0 +1,11 @@
+name = "sunnybasin-bot"
+main = "src/index.js"
+compatibility_date = "2026-10-23"
+[vars]
+BASE_URL = "https://bot.sunnybasin.pp.ua"
+[[d1_databases]]
+binding = "DB"
+database_name = "sunnybasin-bot"
+database_id = "REPLACE_WITH_DATABASE_ID"
+[triggers]
+crons = ["* * * * *"]
