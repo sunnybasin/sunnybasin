@@ -1,11 +1,18 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sunnybasin",
-  "compatibility_date": "2026-10-23",
-  "observability": {
-    "enabled": true
-  },
-  "assets": {
-    "directory": "."
-  }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "sunnybasin",
+	"compatibility_date": "2026-10-23",
+	"observability": {
+		"enabled": true
+	},
+	"assets": {
+		"directory": "."
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "sunnybasin-bot",
+			"database_id": "4e8c0ab9-64a5-46f2-891b-8788b3a54e10"
+		}
+	]
 }
