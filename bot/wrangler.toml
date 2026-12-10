@@ -1,11 +1,25 @@
+
 name = "sunnybasin-bot"
 main = "src/index.js"
 compatibility_date = "2026-10-23"
+keep_vars = true
+
 [vars]
 BASE_URL = "https://bot.sunnybasin.pp.ua"
+DISCORD_ACTIVITY = "sunnybasin.pp.ua"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "sunnybasin-bot"
 database_id = "4e8c0ab9-64a5-46f2-891b-8788b3a54e10"
+
 [triggers]
 crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "DISCORD_GATEWAY"
+class_name = "DiscordGateway"
+
+[[migrations]]
+tag = "gateway-v1"
+new_sqlite_classes = ["DiscordGateway"]
