@@ -1811,7 +1811,24 @@ export default {
     // SCHEDULED TASKS
     // ==================================================
 
-    async scheduled(event, e) {
+    async scheduled(event, e, ctx) {
+
+    // Start or recover the Discord Gateway
+    ctx.waitUntil(
+        e.DISCORD_GATEWAY
+            .get(
+                e.DISCORD_GATEWAY.idFromName("presence")
+            )
+            .fetch("https://gateway.internal/start")
+            .catch(err => {
+                console.error(
+                    "Gateway watchdog:",
+                    err.message
+                );
+            })
+    );
+
+    // Your existing scheduled tasks
         // Expire old leave requests.
 
         await db(
