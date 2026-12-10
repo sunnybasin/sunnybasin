@@ -1,3 +1,4 @@
+export { DiscordGateway } from "./gateway.js";
 import { preview, consume } from "./confirmation.js";
 import rsvp, { canCreateEvents } from "./rsvp.js";
 import {
