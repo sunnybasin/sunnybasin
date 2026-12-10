@@ -1395,13 +1395,21 @@ async function route(req, e, ctx) {
                 ok: true,
                 database: true,
 
-                configured: [
-                    "DISCORD_APPLICATION_ID",
-                    "DISCORD_PUBLIC_KEY",
-                    "DISCORD_BOT_TOKEN",
-                    "DISCORD_CLIENT_SECRET",
-                    "BASE_URL"
-                ].every(k => !!e[k])
+configured: [
+    "DISCORD_APPLICATION_ID",
+    "DISCORD_PUBLIC_KEY",
+    "DISCORD_BOT_TOKEN",
+    "DISCORD_CLIENT_SECRET",
+    "BASE_URL"
+].every(k => !!e[k]),
+
+missing: [
+    "DISCORD_APPLICATION_ID",
+    "DISCORD_PUBLIC_KEY",
+    "DISCORD_BOT_TOKEN",
+    "DISCORD_CLIENT_SECRET",
+    "BASE_URL"
+].filter(k => !e[k])
             });
         } catch (err) {
             console.error(
