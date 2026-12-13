@@ -1,3 +1,4 @@
+import { quotaCommands } from "./quota.js";
 const opt=(name,description,type=3,required=true)=>({name,description,type,required});
 const sub=(name,description,options=[])=>({name,description,type:1,options});
 const cmd=(name,description,options=[],admin=false)=>({name,description,options,dm_permission:false,...(admin?{default_member_permissions:'32'}:{})});
@@ -86,3 +87,5 @@ for(let j=extraCommands.length-1;j>=0;j--)if(['dm_history','notify_history'].inc
 commands.push(...rsvpCommands.map(c=>({...c,dm_permission:false})),...extraCommands.map(c=>({...c,dm_permission:false,default_member_permissions:"32"})));
 
 for(const c of extraCommands){if(c.options)c.options=c.options.filter(o=>o.name!=='ping_everyone');}
+
+commands.push(...quotaCommands);
