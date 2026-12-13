@@ -1,3 +1,4 @@
+import { isQuota, handleQuota } from "./quota.js";
 export { DiscordGateway } from "./gateway.js";
 import { preview, consume } from "./confirmation.js";
 import rsvp, { canCreateEvents } from "./rsvp.js";
@@ -1078,6 +1079,8 @@ async function route(req, e, ctx) {
         const n = i.data?.name;
         const id = i.data?.custom_id || "";
 
+        if (isQuota(i)) return handleQuota(e, i, ctx);
+
         let settingsNow;
 
         try {
@@ -1812,23 +1815,8 @@ export default {
     // ==================================================
 
     async scheduled(event, e, ctx) {
-
-    // Start or recover the Discord Gateway
-    ctx.waitUntil(
-        e.DISCORD_GATEWAY
-            .get(
-                e.DISCORD_GATEWAY.idFromName("presence")
-            )
-            .fetch("https://gateway.internal/start")
-            .catch(err => {
-                console.error(
-                    "Gateway watchdog:",
-                    err.message
-                );
-            })
-    );
-
-    // Your existing scheduled tasks
+        // Start/recover presence independently of scheduled database jobs.
+        ctx.waitUntil(e.DISCORD_GATEWAY.get(e.DISCORD_GATEWAY.idFromName("presence")).fetch("https://gateway.internal/start").catch(err => console.error("Gateway watchdog:", err.message)));
         // Expire old leave requests.
 
         await db(
