@@ -1,37 +1,91 @@
-const GUILD='1579631020938895372', CHANNEL='1581484002148352102';
-const API='https://discord.com/api/v10';
-const names=['startquota','endquota','quota','quotahistory','quotaleaderboard','quotaapprove','quotadeny'];
-const opt=(name,description,type=3,required=false)=>({name,description,type,required});
-export const quotaCommands=names.map((name,j)=>({name,description:['Start a quota timer','End your timer and submit proof','View lifetime quota hours','View recent quota sessions','Rank members by approved hours','Approve a quota submission','Deny a quota submission'][j],type:1,dm_permission:false,options:name==='endquota'?[opt('description','Describe your work',3,true),opt('attachment','Screenshot or proof file',11),opt('link','Evidence URL')]:j>=5?[opt('id','Submission ID',4,true),opt('reason','Review reason')]:[],...(j>=5?{default_member_permissions:'8'}:{})}));
-const q=(e,s,...a)=>e.DB.prepare(s).bind(...a);
-const msg=content=>({content:String(content).slice(0,2000),allowed_mentions:{parse:[]}});
-const duration=s=>{s=Math.max(0,Math.floor(s||0));return `${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;};
-const now=()=>Math.floor(Date.now()/1000);
-const isAdmin=i=>(BigInt(i.member.permissions||'0')&8n)!==0n;
-const clip=(s,n)=>String(s||'').slice(0,n);
-async function request(e,path,method,body){const r=await fetch(API+path,{method,headers:{Authorization:`Bot ${e.DISCORD_BOT_TOKEN}`,...(body instanceof FormData?{}:{'Content-Type':'application/json'})},body:body instanceof FormData?body:JSON.stringify(body)});if(!r.ok)throw Error(`Discord API ${r.status}: ${clip(await r.text(),300)}`);return r.status===204?null:r.json();}
-export function isQuota(i){return (i.type===2&&names.includes(i.data?.name))||(i.type===3&&/^quota:(approve|deny):\d+$/.test(i.data?.custom_id||''));}
-async function review(e,i,id,approve,reason){if(!isAdmin(i))return msg('Administrator permission required.');const status=approve?'approved':'denied';const row=await q(e,"UPDATE quota_sessions SET status=?,reviewer=?,reviewed=?,reason=? WHERE guild=? AND id=? AND status='pending' RETURNING *",status,i.member.user.id,now(),clip(reason,500),i.guild_id,id).first();if(!row)return msg('Submission not found or already reviewed.');if(row.review_message){try{await request(e,`/channels/${CHANNEL}/messages/${row.review_message}`,'PATCH',{content:`Quota #${id} — ${status.toUpperCase()} by <@${i.member.user.id}>${reason?'\nReason: '+clip(reason,500):''}`,components:[],allowed_mentions:{parse:[]}});}catch(err){console.error('Quota review message update',err.message);}}return msg(`Quota #${id} ${status}. ${duration(row.ended-row.started)} ${approve?'credited':'not credited'}.`);}
-async function run(e,i){if(i.guild_id!==GUILD)return msg('Quota is not enabled in this server.');const u=i.member.user.id,g=i.guild_id,n=i.data.name,o=Object.fromEntries((i.data.options||[]).map(x=>[x.name,x.value]));if(i.type===3){const [,action,id]=i.data.custom_id.split(':');return review(e,i,Number(id),action==='approve','');}
-if(n==='quotaapprove'||n==='quotadeny')return review(e,i,o.id,n==='quotaapprove',o.reason);
-if(n==='startquota'){const r=await q(e,"INSERT INTO quota_sessions(guild,member,started) VALUES(?,?,?) ON CONFLICT DO NOTHING RETURNING id",g,u,now()).first();return msg(r?`Quota started. Session #${r.id}. Use /endquota when finished.`:'You already have an active quota session.');}
-if(n==='endquota'){
- const end=now(), description=clip(o.description,1000).trim(), link=String(o.link||'').trim();
- const attachment=i.data.resolved?.attachments?.[o.attachment];
- if(!description||(!link&&!attachment))return msg('Provide a description and at least one proof attachment or evidence link. Your timer is still active.');
- if(link){try{const url=new URL(link);if(url.protocol!=='https:'||link.length>1000)throw Error();}catch{return msg('Use a valid HTTPS evidence link. Your timer is still active.');}}
- const active=await q(e,"SELECT * FROM quota_sessions WHERE guild=? AND member=? AND status='active'",g,u).first();if(!active)return msg('No active quota session. Use /startquota first.');
- let file=null;if(attachment){if(attachment.size>8*1024*1024)return msg('Proof files must be 8 MiB or smaller. Your timer is still active.');const url=new URL(attachment.url);if(url.protocol!=='https:'||!['cdn.discordapp.com','media.discordapp.net'].includes(url.hostname))return msg('Invalid attachment.');const r=await fetch(url,{redirect:'error'});if(!r.ok)return msg('Could not download proof. Your timer is still active.');file=await r.blob();if(file.size>8*1024*1024)return msg('Proof file too large.');}
- // Reserve the session atomically; only one concurrent end can succeed.
- const row=await q(e,"UPDATE quota_sessions SET ended=?,status='submitting',description=?,proof_link=? WHERE id=? AND guild=? AND member=? AND status='active' RETURNING *",end,description,link,active.id,g,u).first();if(!row)return msg('This session is already being submitted.');
- const payload={embeds:[{title:`Quota submission #${row.id}`,color:0x5865f2,description,fields:[{name:'Member',value:`<@${u}>`},{name:'Duration',value:duration(end-row.started)},{name:'Started',value:`<t:${row.started}:f>`},{name:'Ended',value:`<t:${end}:f>`},{name:'Proof',value:link||'Attached file'}]}],allowed_mentions:{parse:[]},components:[]};
- let posted;try{let body=payload;if(file){body=new FormData();body.append('payload_json',JSON.stringify(payload));body.append('files[0]',file,clip(attachment.filename,200)||'proof');}posted=await request(e,`/channels/${CHANNEL}/messages`,'POST',body);}catch(err){await q(e,"UPDATE quota_sessions SET status='active',ended=NULL WHERE id=? AND status='submitting'",row.id).run();throw Error('Could not send proof to the review channel. Timer restored; try /endquota again. '+err.message);}
- await q(e,"UPDATE quota_sessions SET status='pending',review_message=? WHERE id=? AND status='submitting'",posted.id,row.id).run();
- try{await request(e,`/channels/${CHANNEL}/messages/${posted.id}`,'PATCH',{components:[{type:1,components:[{type:2,style:3,label:'Approve',custom_id:`quota:approve:${row.id}`},{type:2,style:4,label:'Deny',custom_id:`quota:deny:${row.id}`}]}]});}catch(err){console.error('Quota buttons',err.message);}
- return msg(`Quota #${row.id} submitted for review. Duration: ${duration(end-row.started)}.`);
-}
-if(n==='quota'){const a=await q(e,"SELECT started FROM quota_sessions WHERE guild=? AND member=? AND status='active'",g,u).first();const t=await q(e,"SELECT COALESCE(SUM(CASE WHEN status='approved' THEN ended-started ELSE 0 END),0) approved, COALESCE(SUM(CASE WHEN status='pending' THEN ended-started ELSE 0 END),0) pending FROM quota_sessions WHERE guild=? AND member=?",g,u).first();return msg(`Lifetime approved: ${duration(t.approved)}\nPending: ${duration(t.pending)}\nActive: ${a?duration(now()-a.started):'None'}`);}
-if(n==='quotahistory'){const {results}=await q(e,'SELECT * FROM quota_sessions WHERE guild=? AND member=? ORDER BY id DESC LIMIT 15',g,u).all();return msg(results.map(r=>`#${r.id} | ${r.status} | ${duration((r.ended||now())-r.started)}`).join('\n')||'No quota history.');}
-if(n==='quotaleaderboard'){const {results}=await q(e,"SELECT member,SUM(ended-started) total FROM quota_sessions WHERE guild=? AND status='approved' GROUP BY member ORDER BY total DESC LIMIT 20",g).all();return msg(results.map((r,j)=>`${j+1}. <@${r.member}> — ${duration(r.total)}`).join('\n')||'No approved quota yet.');}
-return msg('Unknown quota command.');}
-export function handleQuota(e,i,ctx){ctx.waitUntil((async()=>{let result;try{const settings=await q(e,'SELECT disabled FROM settings WHERE guild=?',i.guild_id).first();if(i.type===2&&JSON.parse(settings?.disabled||'[]').includes(i.data.name))result=msg('Module disabled');else result=await run(e,i);}catch(err){console.error('Quota:',err.message);result=msg(err.message);}const r=await fetch(`${API}/webhooks/${i.application_id}/${i.token}/messages/@original`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});if(!r.ok)console.error('Quota response',r.status,await r.text());})());return Response.json({type:5,data:{flags:64}});}
+import { quotaCommands } from "./quota.js";
+const opt=(name,description,type=3,required=true)=>({name,description,type,required});
+const sub=(name,description,options=[])=>({name,description,type:1,options});
+const cmd=(name,description,options=[],admin=false)=>({name,description,options,dm_permission:false,...(admin?{default_member_permissions:'32'}:{})});
+const user=opt('user','Discord member',6), channel=opt('channel','Destination channel',7), message=opt('message','Message'), id=opt('id','Record ID',4), time=opt('time','ISO date and time with timezone');
+export const commands=[cmd('dm','Send a direct message',[user,message],true),cmd('send','Send a channel message',[channel,message],true),cmd('say','Speak as the bot',[message],true),cmd('embed','Send an embed',[opt('title','Embed title'),message],true),cmd('cat','Random cat picture'),cmd('roblox','Roblox profile',[opt('username','Roblox username')]),cmd('loa','Leave of absence',[sub('request','Request leave',[opt('reason','Reason'),time]),sub('approve','Approve request',[id]),sub('deny','Deny request',[id]),sub('end','End leave',[id]),sub('list','List leave requests')]),cmd('event','Discord scheduled events',[sub('create','Create external event',[opt('name','Event name'),opt('location','Location'),time,opt('end','End ISO date and time')]),sub('edit','Rename event',[opt('event_id','Discord event ID'),opt('name','New name')]),sub('delete','Delete event',[opt('event_id','Discord event ID')]),sub('list','List events')],true),cmd('schedule','Scheduled messages',[sub('create','Schedule message',[channel,message,time]),sub('delete','Cancel message',[id]),sub('list','List messages')],true)];
+
+export const rsvpCommands=[
+  {
+    // Visible to everyone so allowed roles can use it; the Worker itself
+    // refuses anyone who isn't an admin or an allowed role.
+    name: "rsvp_create",
+    description: "Create an RSVP with a signup button, role, and private channel",
+    type: 1,
+    options: [
+      {
+        type: 7, // CHANNEL
+        name: "channel_category",
+        description: "Discord category to create the private RSVP channel in",
+        required: true,
+        channel_types: [4], // category channels only
+      },
+      {
+        type: 11, // ATTACHMENT
+        name: "image",
+        description: "Optional image for the RSVP post (PNG, JPG, GIF, or WebP, up to 8 MB)",
+        required: false,
+      },
+    ],
+  },
+  {
+    name: "rsvp_edit",
+    description: "Edit an RSVP's name, category, description, or image",
+    type: 1,
+    options: [
+      { type: 8, name: "role", description: "The RSVP's role", required: true },
+      {
+        type: 11, // ATTACHMENT
+        name: "image",
+        description: "Optional new image (replaces the old one)",
+        required: false,
+      },
+      {
+        type: 5, // BOOLEAN
+        name: "remove_image",
+        description: "Remove the RSVP's image",
+        required: false,
+      },
+    ],
+  },
+  {
+    name: "rsvp_delete",
+    description: "Delete an RSVP, its private channel, and its role",
+    type: 1,
+    options: [{ type: 8, name: "role", description: "The RSVP's role", required: true }],
+  },
+  {
+    // Same as /rsvp_create: visible to everyone, the Worker enforces who may use it.
+    name: "announce",
+    description: "Post an announcement and choose who to ping",
+    type: 1,
+  },
+  {
+    name: "rsvp_roles",
+    description: "Choose which roles can create RSVPs (admins only)",
+    type: 1,
+    default_member_permissions: "8", // hidden from non-administrators
+    options: [
+      {
+        type: 1, // subcommand
+        name: "add",
+        description: "Let a role create RSVPs",
+        options: [{ type: 8, name: "role", description: "Role to allow", required: true }],
+      },
+      {
+        type: 1,
+        name: "remove",
+        description: "Stop a role from creating RSVPs",
+        options: [{ type: 8, name: "role", description: "Role to remove", required: true }],
+      },
+      { type: 1, name: "list", description: "Show which roles can create RSVPs" },
+    ],
+  },
+];
+export const extraCommands=[{"name": "create_event", "description": "Create a server event (opens a popup form) - admins only", "type": 1, "options": [{"name": "ping_everyone", "description": "Ping @everyone in the announcement and day-of reminder (default: no)", "type": 5}]}, {"name": "edit_event", "description": "Edit an existing server event (opens a popup form) - admins only", "type": 1, "options": [{"name": "name", "description": "The exact current name of the event to edit", "type": 3, "required": true}, {"name": "ping_everyone", "description": "Ping @everyone in the update announcement (default: no)", "type": 5}]}, {"name": "delete_event", "description": "Delete a server event - admins only", "type": 1, "options": [{"name": "name", "description": "The exact name of the event to delete", "type": 3, "required": true}]}, {"name": "dm_history", "description": "View recent individual DM logs - admins only", "type": 1, "options": [{"name": "count", "description": "How many logs to show (default 10, max 25)", "type": 4, "min_value": 1, "max_value": 25}]}, {"name": "admin_help", "description": "DM every admin the how-to-use guide for admin commands - admins only", "type": 1}, {"name": "notify_admins", "description": "DM every admin a custom update message - admins only", "type": 1, "options": [{"name": "message", "description": "The message to send to every admin", "type": 3, "required": true}]}, {"name": "notify_history", "description": "Show the last several /notify_admins messages - admins only", "type": 1, "options": [{"name": "count", "description": "How many to show (default 10, max 25)", "type": 4}]}, {"name": "talk", "description": "Post a message to a channel of your choice via a popup - admins only", "type": 1, "options": [{"name": "channel", "description": "Which channel to post the message in", "type": 7, "required": true}]}];
+for(let j=extraCommands.length-1;j>=0;j--)if(['dm_history','notify_history'].includes(extraCommands[j].name))extraCommands.splice(j,1);
+commands.push(...rsvpCommands.map(c=>({...c,dm_permission:false})),...extraCommands.map(c=>({...c,dm_permission:false,default_member_permissions:"32"})));
+
+for(const c of extraCommands){if(c.options)c.options=c.options.filter(o=>o.name!=='ping_everyone');}
+
+commands.push(...quotaCommands);
