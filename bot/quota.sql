@@ -5,3 +5,5 @@ CREATE TABLE IF NOT EXISTS quota_sessions (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS quota_one_active ON quota_sessions(guild,member) WHERE status='active';
 CREATE INDEX IF NOT EXISTS quota_member ON quota_sessions(guild,member,status);
+CREATE UNIQUE INDEX IF NOT EXISTS quota_one_open ON quota_sessions(guild,member) WHERE status IN ('active','stopped','submitting');
+CREATE TABLE IF NOT EXISTS quota_audit (id INTEGER PRIMARY KEY AUTOINCREMENT,guild TEXT NOT NULL,member TEXT NOT NULL,actor TEXT NOT NULL,delta INTEGER NOT NULL,action TEXT NOT NULL,reason TEXT NOT NULL,created INTEGER NOT NULL);
