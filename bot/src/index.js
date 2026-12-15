@@ -1,3 +1,4 @@
+import { makeDmDraft, sendBulkDM } from "./dm.js";
 import { isQuota, handleQuota } from "./quota.js";
 export { DiscordGateway } from "./gateway.js";
 import { preview, consume } from "./confirmation.js";
@@ -524,11 +525,7 @@ async function command(e, i) {
     // ==================================================
 
     if (n === "dm") {
-        return preview(e, i, {
-            name: n,
-            ids: [o.user],
-            body: msg(o.message)
-        });
+        return preview(e, i, makeDmDraft(i, o));
     }
 
     // ==================================================
@@ -1168,7 +1165,9 @@ async function route(req, e, ctx) {
                             throw Error("Permission denied");
                         }
 
-                        if (record.channel) {
+                        if (record.name === "dm") {
+                            result = await sendBulkDM(e, i, record);
+                        } else if (record.channel) {
                             const channel = await discord(
                                 e,
                                 "/channels/" + record.channel
