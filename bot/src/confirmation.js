@@ -4,7 +4,8 @@ export async function preview(env,i,record){
  const data={...record,kind:'confirmation',guild:i.guild_id,user:i.member.user.id};
  await env.DB.prepare('INSERT INTO sessions VALUES (?,?,?)').bind(id,JSON.stringify(data),expires).run();
  const destination=record.channel?`<#${record.channel}>`:record.ids.map(x=>`<@${x}>`).join(', ');
- const content=`**Confirm ${record.name}**\nDestination: ${destination}\nExpires <t:${expires}:R>.`;
+ const files=(record.attachments||[]).map(a=>String(a.filename).replace(/[\r\n]/g,' '));
+ const content=`**Confirm ${record.name}**\nDestination: ${destination}${record.name==='dm'?' ('+record.ids.length+' recipients)':''}${files.length?'\nAttachments ('+files.length+'): '+files.join(', '):''}\nExpires <t:${expires}:R>.`;
  const body=record.body;
  return {content:content.slice(0,2000),embeds:body.embeds||[{description:body.content||'(empty)'}],allowed_mentions:{parse:[]},components:[{type:1,components:[{type:2,style:3,label:'Confirm & Send',custom_id:`confirm:send:${id}`},{type:2,style:4,label:'Cancel',custom_id:`confirm:cancel:${id}`}]}],...(body.embeds&&body.content?{content:(content+'\nPing: '+body.content).slice(0,2000)}:{})};
 }
