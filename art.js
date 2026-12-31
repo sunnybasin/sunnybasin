@@ -18,7 +18,7 @@ var ART = {
     { name: "under chips", page: "about",      spot: "#about .side",         width: 360, file: "", alt: "" },
     { name: "more about",  page: "about",      spot: "#more-about .wrap",    width: 600, file: "", alt: "" },
     { name: "gallery end", page: "projects",   spot: "#projects .wrap",      width: 600, file: "", alt: "" },
-    { name: "by the form", page: "contact",    spot: "#message .wrap",       width: 620, file: "", alt: "" },
+    { name: "by the form", page: "contact",    spot: "#message .side",       width: 360, file: "", alt: "" },
     { name: "disclaimer",  page: "disclaimer", spot: "#disclaimer .wrap",    width: 720, file: "", alt: "" }
   ]
 };
