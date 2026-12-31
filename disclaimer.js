@@ -14,7 +14,7 @@ var DISCLAIMER = {
   image: {
     file: "assets/12-giggles.jpg",
     alt: "a very serious looking roblox character sitting in a desert truck",
-    caption: "(for giggles)"
+    caption: "«are we deadass»"
   }
 };
 
