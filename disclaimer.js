@@ -9,7 +9,7 @@ var DISCLAIMER = {
     "i'm still learning html, css and javascript, and i'm only semi-proficient in luau. because of that, i got help from claude to code this website. the ideas, the content and the direction are mine. due to my lack of knowledge, i asked claude to help me code.",
     "In my personal opinion, AI should be used as a tool to learn. recently i've seen an influx of ai generated things that are only there for the profit or the result rather than the learning process. unfortunatly, i've accidentally fallen down that rabbithole before. but it is way better to learn rather than to use.",
     "AI should never replace creativity. if i could i would hire someone else and i understand that it is 100% better to learn it yourself.. but i must admit im lazy. however all the art, music, etc on my website is human-made. i would never cause AI to replace fine arts.",
-    "thank you for visiting. i am slowly phasing out of the AI-dependant phase and replacing things in this website."
+    "thank you for visiting."
   ],
   image: {
     file: "assets/12-giggles.jpg",
