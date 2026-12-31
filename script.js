@@ -31,8 +31,8 @@ function draw(t){
 if(reduce)draw(0);else(function L(ts){draw(ts*.0015);requestAnimationFrame(L)})(0);
 
 /* typewriter: edit the words here */
-var roles=['maker','composer','artificer'],ri=0,ci=0,del=false,tp=$('#type');
-if(reduce)tp.textContent='maker, composer, artificer';else(function T(){
+var roles=window.HEADER?HEADER.words:['maker','composer','artificer'],ri=0,ci=0,del=false,tp=$('#type');
+if(reduce)tp.textContent=roles.join(', ');else(function T(){
   var w=roles[ri];ci+=del?-1:1;tp.textContent=w.slice(0,ci);
   var wait=del?40:90;if(!del&&ci===w.length){del=true;wait=1200}else if(del&&ci===0){del=false;ri=(ri+1)%roles.length;wait=300}
   setTimeout(T,wait)})();
