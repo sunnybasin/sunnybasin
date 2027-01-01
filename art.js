@@ -11,7 +11,7 @@ var ART = {
      spot: which existing part of the page it goes inside
      width: biggest width in pixels */
   slots: [
-    { name: "top of page", page: "all",        spot: ".hero .wrap",          width: 200, file: "", alt: "" },
+    { name: "top of page", page: "all",        spot: ".hero .wrap",          width: 200, file: "assets/07-96f7d783.png", alt: "" },
     { name: "footer",      page: "all",        spot: "footer",               width: 160, file: "", alt: "" },
     { name: "under photo", page: "home",       spot: "#about .side",         width: 360, file: "", alt: "" },
     { name: "projects",    page: "home",       spot: "#projects .wrap",      width: 600, file: "", alt: "" },
