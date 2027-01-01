@@ -12,14 +12,14 @@ var ART = {
      width: biggest width in pixels */
   slots: [
     { name: "top of page", page: "all",        spot: ".hero .wrap",          width: 200, file: "", alt: "" },
-    { name: "footer",      page: "all",        spot: "footer",               width: 160, file: "", alt: "" },
+    { name: "footer",      page: "all",        spot: "footer",               width: 160, file: "assets/07-96f7d783.png", alt: "" },
     { name: "under photo", page: "home",       spot: "#about .side",         width: 360, file: "", alt: "" },
     { name: "projects",    page: "home",       spot: "#projects .wrap",      width: 600, file: "", alt: "" },
     { name: "under chips", page: "about",      spot: "#about .side",         width: 360, file: "", alt: "" },
     { name: "more about",  page: "about",      spot: "#more-about .wrap",    width: 600, file: "", alt: "" },
     { name: "gallery end", page: "projects",   spot: "#projects .wrap",      width: 600, file: "", alt: "" },
     { name: "by the form", page: "contact",    spot: "#message .side",       width: 360, file: "", alt: "" },
-    { name: "disclaimer",  page: "disclaimer", spot: "#disclaimer .wrap",    width: 720, file: "assets/07-96f7d783.png", alt: "" }
+    { name: "disclaimer",  page: "disclaimer", spot: "#disclaimer .wrap",    width: 720, file: "", alt: "" }
   ]
 };
 
